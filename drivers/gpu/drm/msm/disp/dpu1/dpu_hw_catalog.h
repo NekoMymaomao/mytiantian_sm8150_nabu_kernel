@@ -359,6 +359,7 @@ struct dpu_caps {
 	u32 pixel_ram_size;
 	u32 max_hdeci_exp;
 	u32 max_vdeci_exp;
+	bool has_active_ctls; /* gbos-nabu: backport 6.14, un solo CTL per piu' interfacce */
 };
 
 /**
