@@ -45,3 +45,5 @@ obj-$(CONFIG_SND_SOC_X1E80100) += snd-soc-x1e80100.o
 
 #DSP lib
 obj-$(CONFIG_SND_SOC_QDSP6) += qdsp6/
+snd-soc-sm8150-y := sm8150.o
+obj-$(CONFIG_SND_SOC_SM8150) += snd-soc-sm8150.o
