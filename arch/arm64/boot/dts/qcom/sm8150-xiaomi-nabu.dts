@@ -1227,14 +1227,6 @@
 
 /* Penna: aggancio magnetico (sensori hall) e ricarica wireless IDT P9418 (da linux-nabu sm8150/7.3) */
 &tlmm {
-	pen_hall_default: pen-hall-default-state {
-		pins = "gpio50", "gpio70", "gpio169", "gpio171";
-		function = "gpio";
-		drive-strength = <2>;
-		bias-pull-down;
-		input-enable;
-	};
-
 	idt_int_active: idt_int_active {
 		/* active state */
 		mux {
@@ -1430,16 +1422,10 @@
 / {
 	pen-dock {
 		compatible = "xiaomi,pen-dock";
-		/*
-		 * gbos-nabu: su questo Pad 5 i sensori della penna sono i GPIO 50, 70, 169, 171, alti con la
-		 * penna agganciata (misurato confrontando /sys/kernel/debug/gpio); non 101/134 attivi bassi.
-		 */
-		pen-dock-gpios = <&tlmm 50 GPIO_ACTIVE_HIGH>,
-				 <&tlmm 70 GPIO_ACTIVE_HIGH>,
-				 <&tlmm 169 GPIO_ACTIVE_HIGH>,
-				 <&tlmm 171 GPIO_ACTIVE_HIGH>;
+		pen-dock-gpios = <&tlmm 101 GPIO_ACTIVE_LOW>,
+				 <&tlmm 134 GPIO_ACTIVE_LOW>;
 		pinctrl-names = "default";
-		pinctrl-0 = <&pen_hall_default>;
+		pinctrl-0 = <&hall_intr3_active &hall_intr4_active>;
 		wakeup-source;
 	};
 };
