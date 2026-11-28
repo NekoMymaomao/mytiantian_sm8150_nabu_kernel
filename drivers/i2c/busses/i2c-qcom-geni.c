@@ -866,7 +866,11 @@ static int geni_i2c_probe(struct platform_device *pdev)
 		return -ENXIO;
 	}
 
-	if (desc && desc->no_dma_support) {
+	/*
+	 * gbos-nabu: sul bus degli amplificatori CS35L41 la DMA non funziona ("Timeout resetting TX_FSM"
+	 * caricando il firmware DSP): con "gbos,no-dma" si usa solo la FIFO.
+	 */
+	if ((desc && desc->no_dma_support) || device_property_read_bool(dev, "gbos,no-dma")) {
 		fifo_disable = false;
 		gi2c->no_dma = true;
 	} else {
