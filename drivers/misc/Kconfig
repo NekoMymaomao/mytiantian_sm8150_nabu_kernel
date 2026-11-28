@@ -645,4 +645,10 @@ source "drivers/misc/uacce/Kconfig"
 source "drivers/misc/pvpanic/Kconfig"
 source "drivers/misc/mchp_pci1xxxx/Kconfig"
 source "drivers/misc/keba/Kconfig"
+config PEN_DOCK
+	tristate "Pen dock (magnetic stylus attachment) detection"
+	depends on GPIOLIB
+	help
+	  Hall sensors detecting the stylus parked on the Xiaomi Pad 5 (gbos-nabu, da linux-nabu).
+
 endmenu
