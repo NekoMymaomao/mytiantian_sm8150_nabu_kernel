@@ -336,6 +336,7 @@ static u32 vfe_src_pad_code(struct vfe_line *line, u32 sink_code,
 	case CAMSS_8x96:
 	case CAMSS_660:
 	case CAMSS_845:
+	case CAMSS_8150:
 	case CAMSS_8250:
 	case CAMSS_8280XP:
 		switch (sink_code) {
@@ -505,8 +506,8 @@ static void vfe_buf_flush_pending(struct vfe_output *output,
 	struct camss_buffer *t;
 
 	list_for_each_entry_safe(buf, t, &output->pending_bufs, queue) {
+		list_del_init(&buf->queue);
 		vb2_buffer_done(&buf->vb.vb2_buf, state);
-		list_del(&buf->queue);
 	}
 }
 
@@ -637,7 +638,8 @@ static int vfe_match_clock_names(struct vfe_device *vfe,
 
 	return (!strcmp(clock->name, vfe_name) ||
 		!strcmp(clock->name, vfe_lite_name) ||
-		!strcmp(clock->name, "vfe_lite"));
+		!strcmp(clock->name, "vfe_lite") ||
+		!strcmp(clock->name, "camnoc_axi"));
 }
 
 /*
@@ -893,16 +895,28 @@ int vfe_flush_buffers(struct camss_video *vid,
 
 	vfe_buf_flush_pending(output, state);
 
-	if (output->buf[0])
-		vb2_buffer_done(&output->buf[0]->vb.vb2_buf, state);
+	if (output->buf[0]) {
+		struct camss_buffer *buf = output->buf[0];
 
-	if (output->buf[1])
-		vb2_buffer_done(&output->buf[1]->vb.vb2_buf, state);
+		output->buf[0] = NULL;
+		vb2_buffer_done(&buf->vb.vb2_buf, state);
+	}
+
+	if (output->buf[1]) {
+		struct camss_buffer *buf = output->buf[1];
+
+		output->buf[1] = NULL;
+		vb2_buffer_done(&buf->vb.vb2_buf, state);
+	}
 
 	if (output->last_buffer) {
-		vb2_buffer_done(&output->last_buffer->vb.vb2_buf, state);
+		struct camss_buffer *buf = output->last_buffer;
+
 		output->last_buffer = NULL;
+		vb2_buffer_done(&buf->vb.vb2_buf, state);
 	}
+
+	output->gen2.active_num = 0;
 
 	spin_unlock_irqrestore(&vfe->output_lock, flags);
 
@@ -1697,6 +1711,7 @@ static int vfe_bpl_align(struct vfe_device *vfe)
 
 	switch (vfe->camss->res->version) {
 	case CAMSS_845:
+	case CAMSS_8150:
 	case CAMSS_8250:
 	case CAMSS_8280XP:
 		ret = 16;
