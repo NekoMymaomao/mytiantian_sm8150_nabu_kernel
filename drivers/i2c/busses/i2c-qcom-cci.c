@@ -516,30 +516,14 @@ disable_clocks:
 	return ret;
 }
 
-static int __maybe_unused cci_suspend(struct device *dev)
-{
-	if (!pm_runtime_suspended(dev))
-		return cci_suspend_runtime(dev);
-
-	return 0;
-}
-
-static int __maybe_unused cci_resume(struct device *dev)
-{
-	int ret;
-
-	ret = cci_resume_runtime(dev);
-	if (ret)
-		return ret;
-
-	pm_runtime_mark_last_busy(dev);
-	pm_request_autosuspend(dev);
-
-	return 0;
-}
-
 static const struct dev_pm_ops qcom_cci_pm = {
-	SET_SYSTEM_SLEEP_PM_OPS(cci_suspend, cci_resume)
+	/*
+	 * gbos-nabu: prima cci_suspend spegneva i clock solo se la CCI era attiva, ma cci_resume li riaccendeva e
+	 * resettava/programmava la CCI SEMPRE, anche se era in runtime suspend con TITAN_TOP spento: al risveglio
+	 * "cam_cc_camnoc_axi_clk status stuck at 'off'" e scritture su hardware senza alimentazione (reset del SoC
+	 * all'uscita dallo standby). pm_runtime_force_* riaccende al risveglio solo ciò che era acceso prima.
+	 */
+	SET_SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)
 	SET_RUNTIME_PM_OPS(cci_suspend_runtime, cci_resume_runtime, NULL)
 };
 
